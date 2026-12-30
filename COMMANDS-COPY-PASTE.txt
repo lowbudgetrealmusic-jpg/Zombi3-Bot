@@ -1,0 +1,114 @@
+ZOMBI3 BOT - COMMAND LIST (68 commands). Copy and paste into Discord. Replace the example values.
+
+--- MUSIC ---
+/music setup requests:#song-requests voice:#music dj:@DJ
+/play query:never gonna give you up
+/play query:https://open.spotify.com/playlist/YOUR_PLAYLIST_ID
+/play query:lofi beats source:soundcloud
+/pause
+/resume
+/skip
+/stop
+/queue
+/nowplaying
+/volume level:80
+/loop mode:track
+/shuffle
+/remove position:2
+/clearqueue
+/playlist save name:friday
+/playlist load name:friday
+/playlist list
+/playlist delete name:friday
+
+--- STAFF SETUP ---
+/config key:welcome_channel channel:#welcome
+/config key:log_channel channel:#logs
+/config key:birthday_channel channel:#birthdays
+/config key:patch_channel channel:#patch-notes
+/config key:applications_channel channel:#applications
+/config key:level_channel channel:#levels
+/config key:suggestion_channel channel:#suggestions
+/config key:boost_channel channel:#boosts
+/config key:bump_channel channel:#bump
+/config key:ticket_category channel:Tickets
+/config key:ticket_staff_role role:@Staff
+/config key:autorole role:@Member
+/welcome text:Welcome {user} to {server}!
+/automod mode:on
+/embed title:Rules description:Be kind. color:#b3121b
+/say message:Hello everyone
+/ticketpanel
+/applypanel
+/reactionrole message_id:123456789 emoji:🚜 role:@Farmer
+/patch version:1.2.0 notes:Fixed bug | Added feature
+/giveaway minutes:60 prize:Nitro
+/alerts add type:youtube target:UCxxxxxxxxxxxxxxxx channel:#videos
+/alerts add type:twitch target:yourname channel:#live
+/alerts list
+/alerts remove target:yourname
+/emoji add name:turtle url:https://example.com/turtle.png
+/emoji steal emoji:<:name:123456789>
+/emoji remove emoji:<:name:123456789>
+/invites
+/invitecreate max_uses:10 hours:24
+
+--- MODERATION ---
+/kick user:@name reason:spam
+/ban user:@name reason:raid
+/unban user_id:123456789
+/timeout user:@name minutes:30
+/untimeout user:@name
+/warn user:@name reason:rule 2
+/warnings user:@name
+/clearwarnings user:@name
+/purge count:20
+/slowmode seconds:10
+/lock
+/unlock
+/nick user:@name nickname:New Name
+
+--- FARMING SIMULATOR ---
+/fs setup url:http://YOUR-SERVER/feed/dedicated-server-stats.xml?code=XXXX channel:#server-status alerts:#staff-log
+/fs status
+/fs players
+/fs history
+/fs remove
+
+--- ECONOMY ---
+/balance
+/daily
+/work
+/pay user:@name amount:50
+/richest
+
+--- COMMUNITY ---
+/rank
+/leaderboard
+/birthday set month:7 day:4
+/birthday remove
+/clock in
+/clock out
+/clock hours
+/buddy
+/suggest text:Add a tractor channel
+/remindme minutes:30 text:feed the cows
+/translate text:hello to:es
+/poll question:Pizza? options:Yes,No
+
+--- GAMES AND FUN ---
+/blackjack
+/wordle start
+/wordle guess word:crane
+/rps choice:rock
+/coinflip
+/roll sides:20 count:2
+/eightball question:Will we win?
+
+--- INFO ---
+/help
+/ping
+/botinfo
+/serverinfo
+/userinfo user:@name
+/avatar user:@name

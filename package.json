@@ -1,0 +1,22 @@
+{
+  "name": "zombi3-bot",
+  "version": "1.1.0",
+  "description": "All-in-one Discord bot and web dashboard: moderation, tickets, roles, games, polls, birthdays and more.",
+  "main": "index.js",
+  "author": "Zombi3",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "test": "node tests/smoke.test.js",
+    "check": "node tests/syntax.test.js"
+  },
+  "dependencies": {
+    "discord.js": "^14.16.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "shoukaku": "^4.1.1"
+  }
+}

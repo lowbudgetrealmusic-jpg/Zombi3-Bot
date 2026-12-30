@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="author" content="Zombi3"><title>Zombi3 Bot Dashboard</title><link rel="icon" href="logo.png"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:0;font-family:system-ui;background:#1e1f22 url(background.png) center/cover fixed;color:#dbdee1}header{background:#111214;padding:14px 20px;display:flex;gap:12px;align-items:center}
+h1{font-size:18px;margin:0;flex:1}main{max-width:900px;margin:20px auto;padding:0 16px}section{background:#2b2d31ee;border-radius:8px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 10px;font-size:16px}input,select,textarea,button{background:#1e1f22;color:#dbdee1;border:1px solid #3f4147;border-radius:4px;padding:8px;margin:3px 0;font:inherit;width:100%;box-sizing:border-box}
+button{background:#b3121b;border:0;cursor:pointer;width:auto;padding:8px 16px}button:hover{background:#8f0e15}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#login{max-width:320px;margin:120px auto;text-align:center}#toast{position:fixed;bottom:20px;right:20px;background:#111214;padding:10px 16px;border-radius:6px;display:none}label{font-size:12px;color:#949ba4}
+#pm input{width:auto}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:4px 8px;border-bottom:1px solid #3f4147}
+</style></head><body>
+<div id="login"><section><img src="logo.png" height="80" onerror="this.style.display='none'"><h2>Zombi3 Bot Dashboard</h2><input id="user" placeholder="Username" autocomplete="username"><input id="pw" type="password" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()"><button onclick="login()">Log in</button></section></div>
+<div id="app" style="display:none"><header><img src="logo.png" height="36" onerror="this.style.display='none'"><h1>Zombi3 Bot</h1><span id="who"></span><select id="guild" style="width:240px" onchange="load()"></select><button onclick="logout()">Log out</button></header><main>
+<section data-perm="settings"><h2>Settings</h2><div class="row" id="settings"></div><label>Welcome message ({user} {server})</label><input id="welcomeMsg"><button onclick="saveCfg()">Save settings</button></section>
+<section data-perm="send"><h2>Send message / embed</h2><label>Channel</label><select class="ch" id="s_ch"></select><label>Plain text</label><textarea id="s_content"></textarea>
+<div class="row"><div><label>Embed title</label><input id="s_title"></div><div><label>Color (#hex)</label><input id="s_color"></div></div><label>Embed description</label><textarea id="s_desc"></textarea><label>Image URL</label><input id="s_img"><button onclick="send()">Send</button></section>
+<section data-perm="panels patch"><h2>Panels &amp; patch notes</h2><label>Channel</label><select class="ch" id="p_ch"></select><button onclick="panel('ticket')">Post ticket panel</button> <button onclick="panel('apply')">Post application panel</button>
+<hr><div class="row"><input id="pn_v" placeholder="Version e.g. 1.2.0"><input id="pn_n" placeholder="Notes separated by |"></div><button onclick="patch()">Post patch notes (to patch channel)</button></section>
+<section data-perm="roles"><h2>Reaction role</h2><div class="row"><select class="ch" id="r_ch"></select><input id="r_m" placeholder="Message ID"><input id="r_e" placeholder="Emoji"><select class="role" id="r_r"></select></div><button onclick="rr()">Add</button></section>
+<section data-perm="mod"><h2>Moderation</h2><div class="row"><input id="m_u" placeholder="User ID"><input id="m_r" placeholder="Reason"></div><input id="m_min" type="number" placeholder="Timeout minutes"><button onclick="mod('kick')">Kick</button> <button onclick="mod('ban')">Ban</button> <button onclick="mod('timeout')">Timeout</button></section>
+<section data-perm="accounts"><h2>Staff accounts (owner only)</h2><div class="row"><input id="a_u" placeholder="Username"><input id="a_p" type="password" placeholder="Password (8+ chars; blank = keep)"></div>
+<label>Permissions</label><div id="pm"><label><input type="checkbox" class="pm" value="send"> Send messages</label> <label><input type="checkbox" class="pm" value="panels"> Panels</label> <label><input type="checkbox" class="pm" value="patch"> Patch notes</label> <label><input type="checkbox" class="pm" value="mod"> Moderation</label> <label><input type="checkbox" class="pm" value="roles"> Reaction roles</label> <label><input type="checkbox" class="pm" value="settings"> Settings</label></div>
+<button onclick="saveAcc()">Create / update account</button><table id="acc"></table></section>
+<section><h2>Leaderboard</h2><table id="lb"></table></section><p style="text-align:center;color:#949ba4">Zombi3 Bot - built by Zombi3</p></main></div><div id="toast"></div>
+<script>
+let ME={perms:[]},T=localStorage.t||'',G='',D={};const $=i=>document.getElementById(i);
+const KEYS={welcome_channel:'ch',log_channel:'ch',birthday_channel:'ch',patch_channel:'ch',applications_channel:'ch',level_channel:'ch',bump_channel:'ch',suggestion_channel:'ch',boost_channel:'ch',ticket_category:'ch',autorole:'role',ticket_staff_role:'role'};
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',3000)}
+async function api(p,b,m){const r=await fetch('/api'+p,{method:m||(b?'POST':'GET'),headers:{'Content-Type':'application/json',Authorization:'Bearer '+T},body:b?JSON.stringify(b):undefined});const j=await r.json();if(r.status===401){$('login').style.display='block';$('app').style.display='none'}if(j.error)throw new Error(j.error);return j}
+async function wrap(f,m){try{await f();toast(m||'Done')}catch(e){toast('Error: '+e.message)}}
+async function login(){try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('user').value.trim(),password:$('pw').value})});const j=await r.json();if(!r.ok)throw new Error(j.error);T=j.token;localStorage.t=T;init()}catch(e){toast(e.message)}}
+async function init(){try{ME=await api('/me');document.querySelectorAll('[data-perm]').forEach(s=>s.style.display=s.dataset.perm.split(' ').some(p=>ME.perms.includes(p))?'':'none');$('who').textContent=ME.user+' ('+ME.role+')';loadAcc();const gs=await api('/guilds');$('login').style.display='none';$('app').style.display='block';$('guild').innerHTML=gs.map(g=>`<option value="${g.id}">${g.name} (${g.members})</option>`).join('');load()}catch(e){}}
+const opts=(a,sel)=>'<option value="">— none —</option>'+a.map(x=>`<option value="${x.id}" ${x.id===sel?'selected':''}>${x.name}</option>`).join('');
+async function load(){G=$('guild').value;D=await api('/guild/'+G);const text=D.channels.filter(c=>c.type!==4),cats=D.channels.filter(c=>c.type===4);
+document.querySelectorAll('.ch').forEach(s=>s.innerHTML=opts(text));document.querySelectorAll('.role').forEach(s=>s.innerHTML=opts(D.roles));
+$('settings').innerHTML=Object.entries(KEYS).map(([k,t])=>`<div><label>${k}</label><select id="c_${k}">${opts(t==='role'?D.roles:k==='ticket_category'?cats:text,D.config[k])}</select></div>`).join('');
+$('welcomeMsg').value=D.config.welcomeMsg||'';const lb=await api('/guild/'+G+'/leaderboard');$('lb').innerHTML='<tr><th>User ID</th><th>XP</th><th>Hours</th></tr>'+lb.map(u=>`<tr><td>${u.user}</td><td>${u.xp}</td><td>${u.hours}</td></tr>`).join('')}
+const saveCfg=()=>wrap(()=>{const b={welcomeMsg:$('welcomeMsg').value};Object.keys(KEYS).forEach(k=>b[k]=$('c_'+k).value);return api('/guild/'+G+'/config',b)},'Saved');
+const send=()=>wrap(()=>api('/guild/'+G+'/send',{channel:$('s_ch').value,content:$('s_content').value,title:$('s_title').value,description:$('s_desc').value,color:$('s_color').value,image:$('s_img').value}),'Sent');
+const panel=t=>wrap(()=>api('/guild/'+G+'/panel',{channel:$('p_ch').value,type:t}),'Posted');
+const patch=()=>wrap(()=>api('/guild/'+G+'/patch',{version:$('pn_v').value,notes:$('pn_n').value}),'Posted');
+const rr=()=>wrap(()=>api('/guild/'+G+'/reactionrole',{channel:$('r_ch').value,messageId:$('r_m').value,emoji:$('r_e').value,roleId:$('r_r').value}),'Added');
+const mod=a=>confirm(a+' this user?')&&wrap(()=>api('/guild/'+G+'/mod',{action:a,userId:$('m_u').value,reason:$('m_r').value,minutes:+$('m_min').value}),a+' done');
+const logout=()=>{localStorage.removeItem('t');location.reload()};
+async function loadAcc(){if(!ME.perms.includes('accounts'))return;const a=await api('/accounts');$('acc').innerHTML=a.map(x=>`<tr><td>${x.username}</td><td>${x.perms.join(', ')||'view only'}</td><td><button onclick="delAcc('${x.username}')">Delete</button></td></tr>`).join('')||'<tr><td>No staff accounts yet</td></tr>'}
+const saveAcc=()=>wrap(async()=>{await api('/accounts',{username:$('a_u').value,password:$('a_p').value,perms:[...document.querySelectorAll('.pm:checked')].map(c=>c.value)});$('a_p').value='';await loadAcc()},'Account saved');
+const delAcc=u=>confirm('Delete '+u+'?')&&wrap(async()=>{await api('/accounts/'+u,null,'DELETE');await loadAcc()},'Deleted');
+if(T)init();
+</script></body></html>
